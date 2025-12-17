@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Examen ENAIRE – Set 3</title>
+<style>
+body{font-family:Arial;margin:20px}
+.question{margin-bottom:20px}
+.answers label{display:block;cursor:pointer}
+.correct{color:green;font-weight:bold}
+.incorrect{color:red;font-weight:bold}
+.explanation{font-size:.9em;margin-top:5px}
+#timer{font-size:20px;font-weight:bold;margin-bottom:20px}
+#result{font-size:18px;font-weight:bold;margin-top:20px}
+button{padding:10px 20px;font-size:16px}
+</style>
+</head>
+<body>
+
+<h1>Simulacro ENAIRE – Set 3 (50 preguntas)</h1>
+<div id="timer">Tiempo restante: 50:00</div>
+
+<form id="quiz"></form>
+<button onclick="finishExam()">Finalizar examen</button>
+<div id="result"></div>
+
+<script>
+const questions = [
+{q:"1. ¿Qué documento define las reglas del aire en España?",
+a:["AIP","SERA","Doc 4444","Doc 7030"],
+c:1,e:"SERA establece las reglas del aire."},
+
+{q:"2. ¿Qué prioridad AFTN corresponde a mensajes administrativos?",
+a:["SS","DD","FF","KK"],
+c:3,e:"KK corresponde a mensajes administrativos."},
+
+{q:"3. ¿Qué servicio ATS se presta cuando no hay control?",
+a:["Control","Información","Alerta","AFIS"],
+c:3,e:"AFIS presta información sin control."},
+
+{q:"4. ¿Qué parámetro ISA varía con la altitud hasta 36.000 ft?",
+a:["Presión","Temperatura","Densidad","Humedad"],
+c:1,e:"La temperatura disminuye hasta la tropopausa."},
+
+{q:"5. ¿Qué organismo regula la seguridad aérea en Europa?",
+a:["OACI","EUROCONTROL","EASA","ENAIRE"],
+c:2,e:"EASA regula la seguridad aérea en la UE."},
+
+{q:"6. ¿Qué velocidad se usa para cálculos aerodinámicos reales?",
+a:["IAS","CAS","EAS","TAS"],
+c:3,e:"TAS es la velocidad real respecto al aire."},
+
+{q:"7. ¿Qué mensaje AFTN informa cancelación de regulación?",
+a:["CHG","CNL","REG","DLA"],
+c:1,e:"CNL cancela mensajes asociados."},
+
+{q:"8. ¿Qué tipo de navegación depende fuertemente del viento?",
+a:["RNAV","Visual","A estima","ILS"],
+c:2,e:"La navegación a estima es muy sensible al viento."},
+
+{q:"9. ¿Qué fuerza aumenta al incrementar la velocidad en vuelo nivelado?",
+a:["Peso","Empuje","Sustentación","Factor de carga"],
+c:2,e:"La sustentación aumenta con la velocidad."},
+
+{q:"10. ¿Qué servicio publica cartas aeronáuticas?",
+a:["ATS","AIS","MET","CNS"],
+c:1,e:"AIS publica información y cartografía."},
+
+{q:"11. ¿Qué modelo FH introduce el concepto de cultura justa?",
+a:["Reason","Safety II","SHELL","Rasmussen"],
+c:1,e:"Safety II introduce cultura justa."},
+
+{q:"12. ¿Qué código OACI identifica Sevilla?",
+a:["LEBL","LEMD","LEZL","LEMG"],
+c:2,e:"LEZL corresponde a Sevilla."},
+
+{q:"13. ¿Qué parámetro PBN avisa al piloto cuando no debe usarse el sistema?",
+a:["Exactitud","Integridad","Continuidad","Disponibilidad"],
+c:1,e:"Integridad alerta sobre fallos."},
+
+{q:"14. ¿Qué organismo español presta servicios CNS?",
+a:["AENA","ENAIRE","AES","DGAC"],
+c:1,e:"ENAIRE presta servicios CNS."},
+
+{q:"15. ¿Qué fenómeno aerodinámico se incrementa a baja velocidad y alto peso?",
+a:["Efecto suelo","Resistencia inducida","Hidroplaneo","Mach crítico"],
+c:1,e:"La resistencia inducida aumenta."},
+
+{q:"16. ¿Qué mensaje AFTN informa estimada revisada?",
+a:["EST","CPL","CHG","DEP"],
+c:0,e:"EST comunica estimadas."},
+
+{q:"17. ¿Qué tipo de estrés se asocia a sobrecarga prolongada?",
+a:["Agudo","Positivo","Crónico","Adaptativo"],
+c:2,e:"El estrés crónico deteriora el rendimiento."},
+
+{q:"18. ¿Qué sistema de vigilancia NO requiere transpondedor?",
+a:["SSR","ADS-B","PSR","MLAT"],
+c:2,e:"PSR no requiere cooperación."},
+
+{q:"19. ¿Qué documento OACI regula procedimientos de vuelo?",
+a:["Doc 4444","Doc 8168","Doc 7030","Doc 9613"],
+c:1,e:"Doc 8168 regula procedimientos."},
+
+{q:"20. ¿Qué fase ATFCM evalúa resultados del día de operación?",
+a:["Estratégica","Pre-táctica","Táctica","Post-operacional"],
+c:3,e:"La fase post-operacional evalúa resultados."},
+
+{q:"21. ¿Qué velocidad elimina errores de posición e instrumento?",
+a:["IAS","CAS","EAS","GS"],
+c:1,e:"CAS corrige errores de posición e instrumento."},
+
+{q:"22. ¿Qué código IATA identifica Barcelona?",
+a:["BCN","BCL","BRN","BLN"],
+c:0,e:"BCN es Barcelona."},
+
+{q:"23. ¿Qué concepto FH analiza decisiones bajo presión de tiempo?",
+a:["TEM","Bounded rationality","SHELL","Reason"],
+c:1,e:"La racionalidad limitada explica decisiones bajo presión."},
+
+{q:"24. ¿Qué instrumento indica altitud de presión?",
+a:["Variómetro","Altímetro","Anemómetro","Compás"],
+c:1,e:"El altímetro mide altitud de presión."},
+
+{q:"25. ¿Qué servicio MET emite METAR?",
+a:["ATS","AIS","MET","CNS"],
+c:2,e:"MET emite METAR."},
+
+{q:"26. ¿Qué situación combina alta altitud y baja velocidad segura?",
+a:["Pérdida","Mach crítico","Coffin corner","Efecto suelo"],
+c:2,e:"Coffin corner reduce el margen operativo."},
+
+{q:"27. ¿Qué mensaje AFTN informa salida real?",
+a:["DEP","ARR","EST","CPL"],
+c:0,e:"DEP informa salida."},
+
+{q:"28. ¿Qué error FH se asocia a procedimientos mal aplicados?",
+a:["Habilidad","Regla","Conocimiento","Latente"],
+c:1,e:"Error basado en reglas."},
+
+{q:"29. ¿Qué código OACI identifica Valencia?",
+a:["LEVC","LEBL","LEZG","LEPA"],
+c:0,e:"LEVC corresponde a Valencia."},
+
+{q:"30. ¿Qué velocidad se ve afectada por densidad del aire?",
+a:["IAS","CAS","EAS","TAS"],
+c:3,e:"TAS depende de densidad."},
+
+{q:"31. ¿Qué documento regula designadores de aerolíneas?",
+a:["Doc 4444","Doc 8585","Doc 7910","Doc 9613"],
+c:1,e:"Doc 8585 regula designadores."},
+
+{q:"32. ¿Qué servicio ATS se activa en fase de peligro?",
+a:["Información","Control","Alerta","AFIS"],
+c:2,e:"El servicio de alerta se activa."},
+
+{q:"33. ¿Qué factor reduce intensidad de estela turbulenta?",
+a:["Mayor peso","Menor velocidad","Mayor envergadura","Mayor ángulo"],
+c:2,e:"Mayor envergadura reduce estela."},
+
+{q:"34. ¿Qué mensaje AFTN coordina tránsito entre dependencias?",
+a:["CPL","EST","ACP","CDN"],
+c:3,e:"CDN coordina tránsito."},
+
+{q:"35. ¿Qué concepto FH analiza cómo normalmente las cosas salen bien?",
+a:["Safety I","Safety II","TEM","Reason"],
+c:1,e:"Safety II se centra en el éxito."},
+
+{q:"36. ¿Qué sistema proporciona navegación hiperbólica?",
+a:["VOR","NDB","DME","ILS"],
+c:2,e:"DME es navegación hiperbólica."},
+
+{q:"37. ¿Qué documento contiene información temporal urgente?",
+a:["AIP","NOTAM","METAR","SIGMET"],
+c:1,e:"NOTAM informa cambios temporales."},
+
+{q:"38. ¿Qué tipo de navegación usa radioayudas terrestres?",
+a:["Visual","RNAV","Radioeléctrica","A estima"],
+c:2,e:"Radioeléctrica usa radioayudas."},
+
+{q:"39. ¿Qué parámetro PBN asegura prestación sin cortes durante operación?",
+a:["Exactitud","Integridad","Continuidad","Disponibilidad"],
+c:2,e:"Continuidad asegura operación sin interrupciones."},
+
+{q:"40. ¿Qué prioridad AFTN se asigna a planes de vuelo?",
+a:["SS","DD","FF","GG"],
+c:2,e:"FF corresponde a FPL."},
+
+{q:"41. ¿Qué fuerza se opone al peso en vuelo recto y nivelado?",
+a:["Empuje","Resistencia","Sustentación","Factor de carga"],
+c:2,e:"La sustentación equilibra el peso."},
+
+{q:"42. ¿Qué servicio gestiona estructuras flexibles del espacio aéreo?",
+a:["ATS","AIS","ASM","ATFM"],
+c:2,e:"ASM gestiona estructuras flexibles."},
+
+{q:"43. ¿Qué clase de espacio aéreo permite solo IFR?",
+a:["A","C","D","G"],
+c:0,e:"Clase A es solo IFR."},
+
+{q:"44. ¿Qué instrumento mide presión total y estática?",
+a:["Altímetro","Anemómetro","Variómetro","Compás"],
+c:1,e:"El anemómetro usa presión total y estática."},
+
+{q:"45. ¿Qué mensaje AFTN informa demora?",
+a:["DLA","CHG","CNL","DEP"],
+c:0,e:"DLA informa demora."},
+
+{q:"46. ¿Qué factor FH depende de la organización?",
+a:["Fatiga","Atención","Cultura de seguridad","Carga mental"],
+c:2,e:"La cultura de seguridad es organizacional."},
+
+{q:"47. ¿Qué servicio asigna CTOT?",
+a:["ATS","AIS","ATFM","CNS"],
+c:2,e:"ATFM asigna CTOT."},
+
+{q:"48. ¿Qué velocidad se expresa en nudos respecto al suelo?",
+a:["IAS","CAS","TAS","GS"],
+c:3,e:"GS es velocidad respecto al suelo."},
+
+{q:"49. ¿Qué documento regula servicios ATS?",
+a:["Doc 4444","Doc 8168","Doc 7030","Doc 7910"],
+c:0,e:"Doc 4444 regula ATS."},
+
+{q:"50. ¿Puntuación mínima para APTO?",
+a:["20","24","25","30"],
+c:2,e:"El mínimo es 25 puntos."}
+];
+
+const quiz=document.getElementById("quiz");
+questions.forEach((q,i)=>{
+ const d=document.createElement("div");
+ d.className="question";
+ d.innerHTML=`<p>${q.q}</p>`;
+ const a=document.createElement("div");
+ a.className="answers";
+ q.a.forEach((o,j)=>{
+  a.innerHTML+=`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`;
+ });
+ d.appendChild(a);
+ quiz.appendChild(d);
+});
+
+let time=50*60;
+const timer=setInterval(()=>{
+ time--;
+ const m=Math.floor(time/60);
+ const s=time%60;
+ document.getElementById("timer").innerText=`Tiempo restante: ${m}:${s.toString().padStart(2,"0")}`;
+ if(time<=0){clearInterval(timer);finishExam();}
+},1000);
+
+function finishExam(){
+ clearInterval(timer);
+ let score=0,ok=0;
+ questions.forEach((q,i)=>{
+  const sel=document.querySelector(`input[name="q${i}"]:checked`);
+  const d=quiz.children[i];
+  if(sel){
+   if(parseInt(sel.value)===q.c){score+=1;ok++;d.classList.add("correct");}
+   else{score-=0.33;d.classList.add("incorrect");}
+  }
+  const e=document.createElement("div");
+  e.className="explanation";
+  e.innerText=q.e;
+  d.appendChild(e);
+ });
+ score=Math.max(score,0).toFixed(2);
+ document.getElementById("result").innerHTML=
+ `Aciertos: ${ok}/50<br>Nota final: ${score}<br>Resultado: ${score>=25?"APTO":"NO APTO"}`;
+}
+</script>
+
+</body>
+</html>
